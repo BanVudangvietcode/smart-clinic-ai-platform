@@ -1,13 +1,5 @@
 import { create } from "zustand";
-
-export type AuthUser = {
-  id?: string | number;
-  username?: string;
-  email?: string;
-  fullName?: string;
-  role?: string;
-  roles?: string[];
-};
+import type { AuthUser } from "@/features/auth/auth-types";
 
 type AuthState = {
   user: AuthUser | null;

@@ -89,9 +89,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <p className={`font-semibold ${toastStyles[toast.type].title}`}>
                   {toast.title}
                 </p>
-                {/* <p className={`leading-6 ${toastStyles[toast.type].message}`}>
+                <p className={`leading-6 ${toastStyles[toast.type].message}`}>
                   {toast.message}
-                </p> */}
+                </p>
               </div>
             </div>
           </div>

@@ -1,6 +1,3 @@
-import type { LoginFormValues } from "@/lib/schemas/authSchema";
-import type { AuthUser } from "@/lib/store/authStore";
-
 type NextFetchOptions = {
   revalidate?: number | false;
   tags?: string[];
@@ -10,25 +7,10 @@ type ApiFetchOptions = RequestInit & {
   next?: NextFetchOptions;
 };
 
-export type LoginResponse = {
-  user: AuthUser;
-  token: string;
-};
-
-type ApiResponse<T> = {
+export type ApiResponse<T> = {
   success: boolean;
   message?: string;
   data?: T;
-};
-
-type BackendAuthResponse = {
-  token: string;
-  tokenType: string;
-  expiresAt: string;
-  userId: number;
-  fullName: string;
-  email: string;
-  roles: string[];
 };
 
 export class ApiError extends Error {
@@ -71,7 +53,7 @@ async function getClientToken() {
     return null;
   }
 
-  const { useAuthStore } = await import("@/lib/store/authStore");
+  const { useAuthStore } = await import("@/stores/auth-store");
 
   return useAuthStore.getState().token;
 }
@@ -81,7 +63,7 @@ async function handleUnauthorized() {
     return;
   }
 
-  const { useAuthStore } = await import("@/lib/store/authStore");
+  const { useAuthStore } = await import("@/stores/auth-store");
 
   useAuthStore.getState().logout();
 
@@ -142,39 +124,3 @@ export async function apiFetch(
 
   return response;
 }
-
-export const authApi = {
-  async login(credentials: LoginFormValues) {
-    const response = await apiFetch("/api/auth/login", {
-      method: "POST",
-      cache: "no-store",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(credentials),
-    });
-
-    const payload = (await response.json()) as ApiResponse<BackendAuthResponse>;
-    const data = payload.data;
-
-    if (!payload.success || !data?.token) {
-      throw new ApiError(
-        payload.message ?? "Không nhận được thông tin đăng nhập từ máy chủ.",
-        response.status,
-        payload,
-      );
-    }
-
-    return {
-      token: data.token,
-      user: {
-        id: data.userId,
-        email: data.email,
-        username: data.email,
-        fullName: data.fullName,
-        role: data.roles[0],
-        roles: data.roles,
-      },
-    } satisfies LoginResponse;
-  },
-};
