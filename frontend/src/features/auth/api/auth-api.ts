@@ -1,10 +1,10 @@
-import { apiFetch, ApiError } from "@/lib/api-client";
-import type { ApiResponse } from "@/lib/api-client";
+import { apiFetch } from "@/lib/api/api-client";
+import type { ApiResponse } from "@/lib/api/api-types";
 import type {
   BackendAuthResponse,
   LoginResponse,
-} from "@/features/auth/auth-types";
-import type { LoginFormValues } from "@/features/auth/auth-schema";
+} from "../types/auth-types";
+import type { LoginFormValues } from "../schemas/login-schema";
 
 export const authApi = {
   async login(credentials: LoginFormValues): Promise<LoginResponse> {
@@ -21,6 +21,8 @@ export const authApi = {
     const data = payload.data;
 
     if (!payload.success || !data?.token) {
+      const { ApiError } = await import("@/lib/api/api-error");
+
       throw new ApiError(
         payload.message ?? "Không nhận được thông tin đăng nhập từ máy chủ.",
         response.status,

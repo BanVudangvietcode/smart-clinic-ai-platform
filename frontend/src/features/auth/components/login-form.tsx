@@ -1,23 +1,19 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
-import { authApi } from "@/features/auth/auth-api";
 import {
   loginSchema,
   type LoginFormValues,
-} from "@/features/auth/auth-schema";
-import { useAuthStore } from "@/stores/auth-store";
+} from "../schemas/login-schema";
+import { useLoginMutation } from "../hooks/use-login";
 
 export function LoginForm() {
-  const router = useRouter();
-  const setAuth = useAuthStore((state) => state.setAuth);
   const { showToast } = useToast();
+  const loginMutation = useLoginMutation();
 
   const {
     register,
@@ -30,30 +26,6 @@ export function LoginForm() {
     defaultValues: {
       email: "",
       password: "",
-    },
-  });
-
-  const loginMutation = useMutation({
-    mutationFn: authApi.login,
-    onSuccess: ({ user, token }) => {
-      setAuth(user, token);
-      showToast({
-        type: "success",
-        title: "Đăng nhập thành công",
-        message:
-          "Phiên làm việc đã được xác thực. Đang chuyển về bảng điều khiển.",
-      });
-      window.setTimeout(() => router.push("/dashboard"), 900);
-    },
-    onError: (error) => {
-      showToast({
-        type: "error",
-        title: "Không thể đăng nhập",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Vui lòng kiểm tra lại tài khoản và mật khẩu.",
-      });
     },
   });
 
@@ -125,7 +97,7 @@ export function LoginForm() {
         />
 
         {loginMutation.isError ? (
-          <div className="rounded-[var(--radius-lg)] border border-[var(--color-pastel-red-border)] bg-[var(--color-pastel-red-bg)] px-4 py-3 text-sm leading-6 text-[var(--color-pastel-red-text)]">
+          <div className="rounded-[var(--radius-lg)] border border-[var(--color-pastel-red-border)] bg-[var(--color-pastel-red-bg)] px-4 py-3 text-sm leading-6 text-[#9F2F2D]">
             Đăng nhập chưa thành công. Vui lòng kiểm tra lại thông tin và thử
             lần nữa.
           </div>

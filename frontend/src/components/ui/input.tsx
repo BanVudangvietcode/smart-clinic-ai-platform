@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils/cn";
 import { forwardRef, type InputHTMLAttributes } from "react";
 
 type InputState = "default" | "error" | "success";

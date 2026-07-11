@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ToastProvider } from "@/components/ui/toast";
-import { QueryProvider } from "@/lib/query-client";
-import "@/styles/globals.css";
+import { QueryProvider } from "@/providers/query-provider";
+import "@/app/globals.css";
 
 export const metadata: Metadata = {
   title: {

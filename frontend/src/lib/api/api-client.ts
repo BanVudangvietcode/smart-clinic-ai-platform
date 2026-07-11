@@ -1,29 +1,5 @@
-type NextFetchOptions = {
-  revalidate?: number | false;
-  tags?: string[];
-};
-
-type ApiFetchOptions = RequestInit & {
-  next?: NextFetchOptions;
-};
-
-export type ApiResponse<T> = {
-  success: boolean;
-  message?: string;
-  data?: T;
-};
-
-export class ApiError extends Error {
-  status: number;
-  payload: unknown;
-
-  constructor(message: string, status: number, payload?: unknown) {
-    super(message);
-    this.name = "ApiError";
-    this.status = status;
-    this.payload = payload;
-  }
-}
+import type { ApiFetchOptions } from "./api-types";
+import { ApiError } from "./api-error";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ??
@@ -53,7 +29,7 @@ async function getClientToken() {
     return null;
   }
 
-  const { useAuthStore } = await import("@/stores/auth-store");
+  const { useAuthStore } = await import("@/features/auth/stores/auth-store");
 
   return useAuthStore.getState().token;
 }
@@ -63,7 +39,7 @@ async function handleUnauthorized() {
     return;
   }
 
-  const { useAuthStore } = await import("@/stores/auth-store");
+  const { useAuthStore } = await import("@/features/auth/stores/auth-store");
 
   useAuthStore.getState().logout();
 

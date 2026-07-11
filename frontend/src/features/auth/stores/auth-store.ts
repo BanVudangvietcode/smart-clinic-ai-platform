@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { AuthUser } from "@/features/auth/auth-types";
+import type { AuthUser } from "../types/auth-types";
 
 type AuthState = {
   user: AuthUser | null;
