@@ -43,7 +43,8 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ApiResponse<Object>> handleGenericException(Exception exception) {
+    exception.printStackTrace();
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-      .body(ApiResponse.error(exception.getMessage()));
+      .body(ApiResponse.error(exception.getMessage() != null ? exception.getMessage() : "Unknown error"));
   }
 }

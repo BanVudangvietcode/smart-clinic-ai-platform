@@ -2,8 +2,11 @@ package com.smartclinic.backend.auth;
 
 import com.smartclinic.backend.auth.dto.AuthResponse;
 import com.smartclinic.backend.auth.dto.LoginRequest;
+import com.smartclinic.backend.auth.dto.RegisterRequest;
+import com.smartclinic.backend.common.exception.BadRequestException;
 import com.smartclinic.backend.common.exception.UnauthorizedException;
 import com.smartclinic.backend.role.Role;
+import com.smartclinic.backend.role.RoleRepository;
 import com.smartclinic.backend.security.JwtService;
 import com.smartclinic.backend.security.UserPrincipal;
 import com.smartclinic.backend.user.User;
@@ -23,11 +26,13 @@ public class AuthServiceImpl implements AuthService {
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
   private final JwtService jwtService;
+  private final RoleRepository roleRepository;
 
-  public AuthServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+  public AuthServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService, RoleRepository roleRepository) {
     this.userRepository = userRepository;
     this.passwordEncoder = passwordEncoder;
     this.jwtService = jwtService;
+    this.roleRepository = roleRepository;
   }
 
   @Override
@@ -41,6 +46,60 @@ public class AuthServiceImpl implements AuthService {
       throw new UnauthorizedException("Invalid email or password");
     }
 
+    return buildAuthResponse(user);
+  }
+
+  @Override
+  @Transactional
+  public AuthResponse register(RegisterRequest request) {
+    String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
+
+    if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
+      throw new BadRequestException("Email đã được sử dụng. Vui lòng dùng email khác.");
+    }
+
+    Role patientRole = roleRepository.findByNameIgnoreCase("ROLE_PATIENT")
+      .orElseThrow(() -> new IllegalStateException("ROLE_PATIENT not found in database"));
+
+    User user = new User();
+    user.setFullName(request.getFullName().trim());
+    user.setEmail(normalizedEmail);
+    user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+    if (request.getPhone() != null && !request.getPhone().isBlank()) {
+      user.setPhone(request.getPhone().trim());
+    }
+    user.getRoles().add(patientRole);
+
+    userRepository.save(user);
+
+    // Re-fetch with roles to ensure eager load for response
+    User savedUser = userRepository.findWithRolesByEmailIgnoreCase(normalizedEmail)
+      .orElseThrow();
+
+    return buildAuthResponse(savedUser);
+  }
+
+  @Override
+  @Transactional
+  public void changePasswordFirstLogin(Long userId, String newPassword) {
+    User user = userRepository.findById(userId)
+      .orElseThrow(() -> new BadRequestException("User not found"));
+
+    if (!Boolean.TRUE.equals(user.getIsFirstLogin())) {
+      throw new BadRequestException("Tài khoản này không yêu cầu đổi mật khẩu lần đầu");
+    }
+
+    user.setPasswordHash(passwordEncoder.encode(newPassword));
+    user.setIsFirstLogin(false);
+    userRepository.save(user);
+  }
+
+  @Override
+  public void logout() {
+    org.springframework.security.core.context.SecurityContextHolder.clearContext();
+  }
+
+  private AuthResponse buildAuthResponse(User user) {
     List<String> roles = user.getRoles().stream()
       .map(Role::getName)
       .sorted()
@@ -51,6 +110,7 @@ public class AuthServiceImpl implements AuthService {
       user.getFullName(),
       user.getEmail(),
       user.getPasswordHash(),
+      user.getIsFirstLogin(),
       user.getRoles().stream().map(role -> new org.springframework.security.core.authority.SimpleGrantedAuthority(role.getName())).collect(Collectors.toList())
     );
 
@@ -64,7 +124,8 @@ public class AuthServiceImpl implements AuthService {
       user.getId(),
       user.getFullName(),
       user.getEmail(),
-      roles
+      roles,
+      user.getIsFirstLogin()
     );
   }
 }

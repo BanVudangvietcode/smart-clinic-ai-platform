@@ -11,17 +11,17 @@ type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
 
 const stateStyles: Record<InputState, string> = {
   default:
-    "border-[var(--color-border)] bg-[var(--color-canvas)] focus:border-[var(--color-text-primary)]",
+    "border-border bg-canvas focus:border-text-primary",
   error:
-    "border-[#E89A9D] bg-[var(--color-pastel-red-bg)] focus:border-[var(--color-pastel-red-text)]",
+    "border-[#E89A9D] bg-pastel-red-bg focus:border-pastel-red-text",
   success:
-    "border-[#AFCFA9] bg-[var(--color-pastel-green-bg)] focus:border-[var(--color-pastel-green-text)]",
+    "border-[#AFCFA9] bg-pastel-green-bg focus:border-pastel-green-text",
 };
 
 const hintStyles: Record<InputState, string> = {
-  default: "text-[var(--color-text-muted)]",
-  error: "text-[var(--color-pastel-red-text)]",
-  success: "text-[var(--color-pastel-green-text)]",
+  default: "text-text-muted",
+  error: "text-pastel-red-text",
+  success: "text-pastel-green-text",
 };
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -31,7 +31,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="space-y-2">
         <label
-          className="text-sm font-medium text-[var(--color-text-body)]"
+          className="text-sm font-medium text-text-body"
           htmlFor={inputId}
         >
           {label}
@@ -40,7 +40,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           ref={ref}
           id={inputId}
           className={cn(
-            "h-11 w-full rounded-[var(--radius-md)] border px-3 text-sm text-[var(--color-text-primary)] outline-none transition-colors duration-[var(--duration-fast)] placeholder:text-[var(--color-text-muted)]",
+            "h-11 w-full rounded-[var(--radius-md)] border px-3 text-sm text-text-primary outline-none transition-colors duration-[var(--duration-fast)] placeholder:text-text-muted",
             stateStyles[state],
             className,
           )}
@@ -48,7 +48,18 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
         {hint ? (
-          <p className={cn("text-sm", hintStyles[state])}>{hint}</p>
+          <p
+            className={cn("text-sm", state !== "error" && hintStyles[state])}
+            style={
+              state === "error"
+                ? { color: "#E53E3E", fontStyle: "italic" }
+                : state === "success"
+                  ? { fontStyle: "normal" }
+                  : undefined
+            }
+          >
+            {hint}
+          </p>
         ) : null}
       </div>
     );

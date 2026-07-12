@@ -5,6 +5,7 @@ export type AuthUser = {
   fullName?: string;
   role?: string;
   roles?: string[];
+  isFirstLogin?: boolean;
 };
 
 export type LoginResponse = {
@@ -20,4 +21,5 @@ export type BackendAuthResponse = {
   fullName: string;
   email: string;
   roles: string[];
+  isFirstLogin: boolean;
 };

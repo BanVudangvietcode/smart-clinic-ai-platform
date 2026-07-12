@@ -18,7 +18,7 @@ export function LoginForm() {
   const {
     register,
     handleSubmit,
-    formState: { dirtyFields, errors },
+    formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     mode: "onChange",
@@ -29,17 +29,9 @@ export function LoginForm() {
     },
   });
 
-  const emailState = errors.email
-    ? "error"
-    : dirtyFields.email
-      ? "success"
-      : "default";
+  const emailState = errors.email ? "error" : "default";
 
-  const emailHint = errors.email
-    ? errors.email.message
-    : dirtyFields.email
-      ? "Email hợp lệ."
-      : undefined;
+  const emailHint = errors.email ? errors.email.message : undefined;
 
   return (
     <div className="rounded-[var(--radius-xl)] border border-[var(--color-border)] bg-[var(--color-canvas-pure)] p-8 sm:p-10">
@@ -81,7 +73,7 @@ export function LoginForm() {
           type="email"
           autoComplete="email"
           placeholder="nhanvien@smartclinic.vn"
-          state={emailState as "default" | "error" | "success"}
+          state={emailState as "default" | "error"}
           hint={emailHint}
           {...register("email")}
         />
@@ -97,7 +89,7 @@ export function LoginForm() {
         />
 
         {loginMutation.isError ? (
-          <div className="rounded-[var(--radius-lg)] border border-[var(--color-pastel-red-border)] bg-[var(--color-pastel-red-bg)] px-4 py-3 text-sm leading-6 text-[#9F2F2D]">
+          <div className="rounded-[var(--radius-lg)] border border-[var(--color-pastel-red-border)] bg-pastel-red-bg px-4 py-3 text-sm leading-6 text-pastel-red-text">
             Đăng nhập chưa thành công. Vui lòng kiểm tra lại thông tin và thử
             lần nữa.
           </div>
@@ -112,6 +104,18 @@ export function LoginForm() {
             ? "Đang kiểm tra thông tin..."
             : "Đăng nhập"}
         </Button>
+
+        <div className="text-center">
+          <span className="text-sm text-[var(--color-text-muted)]">
+            Chưa có tài khoản?{" "}
+          </span>
+          <a
+            href="/register"
+            className="text-sm font-semibold text-[var(--color-text-primary)] underline-offset-4 hover:underline"
+          >
+            Đăng Ký
+          </a>
+        </div>
       </form>
     </div>
   );

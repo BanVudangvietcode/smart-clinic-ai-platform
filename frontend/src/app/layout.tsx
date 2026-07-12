@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ToastProvider } from "@/components/ui/toast";
 import { QueryProvider } from "@/providers/query-provider";
+import { ForceChangePasswordModal } from "@/features/auth/components/force-change-password-modal";
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
@@ -21,7 +22,10 @@ export default function RootLayout({
     <html lang="vi">
       <body className="ambient-bg min-h-screen antialiased">
         <QueryProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            {children}
+            <ForceChangePasswordModal />
+          </ToastProvider>
         </QueryProvider>
       </body>
     </html>

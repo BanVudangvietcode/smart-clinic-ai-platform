@@ -8,15 +8,17 @@ public class AuthUserResponse {
   private String fullName;
   private String email;
   private List<String> roles;
+  private Boolean isFirstLogin;
 
   public AuthUserResponse() {
   }
 
-  public AuthUserResponse(Long id, String fullName, String email, List<String> roles) {
+  public AuthUserResponse(Long id, String fullName, String email, List<String> roles, Boolean isFirstLogin) {
     this.id = id;
     this.fullName = fullName;
     this.email = email;
     this.roles = roles;
+    this.isFirstLogin = isFirstLogin;
   }
 
   public Long getId() {
@@ -49,5 +51,13 @@ public class AuthUserResponse {
 
   public void setRoles(List<String> roles) {
     this.roles = roles;
+  }
+
+  public Boolean getIsFirstLogin() {
+    return isFirstLogin;
+  }
+
+  public void setIsFirstLogin(Boolean isFirstLogin) {
+    this.isFirstLogin = isFirstLogin;
   }
 }

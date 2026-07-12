@@ -3,13 +3,15 @@
 import { cn } from "@/lib/utils/cn";
 import { usePathname } from "next/navigation";
 
+import type { ReactNode } from "react";
+import { useAuthStore } from "@/features/auth/stores/auth-store";
+
 type NavItem = {
   label: string;
   href: string;
   icon: ReactNode;
+  roles?: string[];
 };
-
-import type { ReactNode } from "react";
 
 const navItems: NavItem[] = [
   {
@@ -48,10 +50,26 @@ const navItems: NavItem[] = [
       </svg>
     ),
   },
+  {
+    label: "Nhân sự",
+    href: "/dashboard/staff",
+    roles: ["ROLE_ADMIN"],
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+        <path d="M128,136a40,40,0,1,0-40-40A40,40,0,0,0,128,136Zm0-64a24,24,0,1,1-24,24A24,24,0,0,1,128,72ZM216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM183.67,175.76C174.52,163.6,152.88,152,128,152s-46.52,11.6-55.67,23.76a8,8,0,0,0,12.74,9.6c6.24-8.32,23.67-17.36,42.93-17.36s36.69,9,42.93,17.36a8,8,0,0,0,12.74-9.6Z" />
+      </svg>
+    ),
+  },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
+  const user = useAuthStore((state) => state.user);
+  const userRole = user?.roles?.[0] ?? user?.role ?? "";
+
+  const filteredItems = navItems.filter(
+    (item) => !item.roles || item.roles.includes(userRole)
+  );
 
   return (
     <aside className="flex h-full w-[240px] flex-col border-r border-[var(--color-border)] bg-[var(--color-canvas-pure)]">
@@ -68,7 +86,7 @@ export function Sidebar() {
       {/* Navigation */}
       <nav className="flex-1 px-3 py-4">
         <ul className="space-y-1">
-          {navItems.map((item) => {
+          {filteredItems.map((item) => {
             const isActive =
               pathname === item.href ||
               (item.href !== "/dashboard" && pathname.startsWith(item.href));

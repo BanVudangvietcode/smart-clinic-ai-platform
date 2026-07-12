@@ -3,6 +3,7 @@ package com.smartclinic.backend.auth;
 import com.smartclinic.backend.auth.dto.AuthResponse;
 import com.smartclinic.backend.auth.dto.AuthUserResponse;
 import com.smartclinic.backend.auth.dto.LoginRequest;
+import com.smartclinic.backend.auth.dto.RegisterRequest;
 import com.smartclinic.backend.common.response.ApiResponse;
 import com.smartclinic.backend.security.UserPrincipal;
 import jakarta.validation.Valid;
@@ -33,6 +34,18 @@ public class AuthController {
       .body(ApiResponse.success("Login successful", authService.login(request)));
   }
 
+  @PostMapping("/register")
+  public ResponseEntity<ApiResponse<AuthResponse>> register(@Valid @RequestBody com.smartclinic.backend.auth.dto.RegisterRequest request) {
+    return ResponseEntity.status(HttpStatus.CREATED)
+      .body(ApiResponse.success("Đăng ký thành công", authService.register(request)));
+  }
+
+  @PostMapping("/logout")
+  public ResponseEntity<ApiResponse<Void>> logout() {
+    authService.logout();
+    return ResponseEntity.ok(ApiResponse.success("Logout successful", null));
+  }
+
   @GetMapping("/me")
   public ResponseEntity<ApiResponse<AuthUserResponse>> me(@AuthenticationPrincipal UserPrincipal principal) {
     List<String> roles = principal.getAuthorities().stream()
@@ -43,9 +56,18 @@ public class AuthController {
       principal.getId(),
       principal.getFullName(),
       principal.getUsername(),
-      roles
+      roles,
+      principal.getIsFirstLogin()
     );
 
     return ResponseEntity.ok(ApiResponse.success(response));
+  }
+
+  @PostMapping("/first-login/change-password")
+  public ResponseEntity<ApiResponse<Void>> changePasswordFirstLogin(
+      @Valid @RequestBody com.smartclinic.backend.auth.dto.ChangePasswordRequest request,
+      @AuthenticationPrincipal UserPrincipal principal) {
+    authService.changePasswordFirstLogin(principal.getId(), request.getNewPassword());
+    return ResponseEntity.ok(ApiResponse.success("Đổi mật khẩu thành công. Vui lòng tiếp tục sử dụng hệ thống.", null));
   }
 }

@@ -12,11 +12,12 @@ public class AuthResponse {
   private String fullName;
   private String email;
   private List<String> roles;
+  private Boolean isFirstLogin;
 
   public AuthResponse() {
   }
 
-  public AuthResponse(String token, String tokenType, Instant expiresAt, Long userId, String fullName, String email, List<String> roles) {
+  public AuthResponse(String token, String tokenType, Instant expiresAt, Long userId, String fullName, String email, List<String> roles, Boolean isFirstLogin) {
     this.token = token;
     this.tokenType = tokenType;
     this.expiresAt = expiresAt;
@@ -24,6 +25,7 @@ public class AuthResponse {
     this.fullName = fullName;
     this.email = email;
     this.roles = roles;
+    this.isFirstLogin = isFirstLogin;
   }
 
   public String getToken() {
@@ -80,5 +82,13 @@ public class AuthResponse {
 
   public void setRoles(List<String> roles) {
     this.roles = roles;
+  }
+
+  public Boolean getIsFirstLogin() {
+    return isFirstLogin;
+  }
+
+  public void setIsFirstLogin(Boolean isFirstLogin) {
+    this.isFirstLogin = isFirstLogin;
   }
 }

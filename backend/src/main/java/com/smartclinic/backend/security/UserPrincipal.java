@@ -11,13 +11,15 @@ public class UserPrincipal implements UserDetails {
   private final String fullName;
   private final String username;
   private final String password;
+  private final Boolean isFirstLogin;
   private final Collection<? extends GrantedAuthority> authorities;
 
-  public UserPrincipal(Long id, String fullName, String username, String password, Collection<? extends GrantedAuthority> authorities) {
+  public UserPrincipal(Long id, String fullName, String username, String password, Boolean isFirstLogin, Collection<? extends GrantedAuthority> authorities) {
     this.id = id;
     this.fullName = fullName;
     this.username = username;
     this.password = password;
+    this.isFirstLogin = isFirstLogin;
     this.authorities = authorities == null ? List.of() : authorities;
   }
 
@@ -27,6 +29,10 @@ public class UserPrincipal implements UserDetails {
 
   public String getFullName() {
     return fullName;
+  }
+
+  public Boolean getIsFirstLogin() {
+    return isFirstLogin;
   }
 
   @Override

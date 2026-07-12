@@ -37,16 +37,16 @@ const toastStyles: Record<
   }
 > = {
   success: {
-    container: "border-[#CFE3CD] bg-[#EDF3EC]",
-    marker: "bg-[#346538]",
+    container: "border-pastel-green-border bg-pastel-green-bg",
+    marker: "bg-pastel-green-text",
     title: "text-[#1F4F23]",
-    message: "text-[#346538]",
+    message: "text-pastel-green-text",
   },
   error: {
-    container: "border-[#F4C7C9] bg-[#FDEBEC]",
-    marker: "bg-[#9F2F2D]",
+    container: "border-pastel-red-border bg-pastel-red-bg",
+    marker: "bg-pastel-red-text",
     title: "text-[#7F2422]",
-    message: "text-[#9F2F2D]",
+    message: "text-pastel-red-text",
   },
 };
 

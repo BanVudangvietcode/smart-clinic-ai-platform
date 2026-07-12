@@ -28,7 +28,7 @@
 
   /* ── Spot Pastels ──────────────────────────────────────────────── */
   --color-pastel-red-bg: #FDEBEC;
-  --color-pastel-red-text: #9F2F2D;
+  --color-pastel-red-text: #E53E3E;
   --color-pastel-red-border: #F4C7C9;
 
   --color-pastel-blue-bg: #E1F3FE;
@@ -167,7 +167,7 @@ kbd {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;
   background: radial-gradient(
     ellipse 80% 60% at 30% 20%,
     rgba(247, 246, 243, 0.8) 0%,

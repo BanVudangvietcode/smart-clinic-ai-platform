@@ -46,6 +46,9 @@ public class User {
   @Column(name = "updated_at")
   private LocalDateTime updatedAt;
 
+  @Column(name = "is_first_login", nullable = false)
+  private Boolean isFirstLogin = false;
+
   @ManyToMany(fetch = FetchType.LAZY)
   @JoinTable(
     name = "user_roles",
@@ -139,5 +142,13 @@ public class User {
 
   public void setRoles(Set<Role> roles) {
     this.roles = roles;
+  }
+
+  public Boolean getIsFirstLogin() {
+    return isFirstLogin;
+  }
+
+  public void setIsFirstLogin(Boolean isFirstLogin) {
+    this.isFirstLogin = isFirstLogin;
   }
 }

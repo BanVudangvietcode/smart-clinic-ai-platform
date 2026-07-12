@@ -1,4 +1,13 @@
+"use client";
+
+import { useAuthStore } from "@/features/auth/stores/auth-store";
+import { useLogoutMutation } from "@/features/auth/hooks/use-logout";
+import { Button } from "@/components/ui/button";
+
 export function Header() {
+  const user = useAuthStore((state) => state.user);
+  const logoutMutation = useLogoutMutation();
+
   return (
     <header className="flex h-14 items-center justify-between border-b border-[var(--color-border)] bg-[var(--color-canvas-pure)] px-6">
       {/* Left: breadcrumb area */}
@@ -10,18 +19,47 @@ export function Header() {
         </span>
       </div>
 
-      {/* Right: user info */}
-      <div className="flex items-center gap-3">
-        <kbd className="hidden sm:inline-flex">
-          <span className="text-[var(--color-text-muted)]">Ctrl</span>
-          <span className="text-[var(--color-text-muted)]">+</span>
-          <span className="text-[var(--color-text-muted)]">K</span>
-        </kbd>
-        <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-warm)]">
-          <svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" className="text-[var(--color-text-secondary)]" aria-hidden="true">
-            <path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8C55.71,192.33,83.2,176,128,176s72.29,16.33,89.07,44a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z" />
-          </svg>
-        </div>
+      {/* Right: user info & logout */}
+      <div className="flex items-center gap-4">
+        {user ? (
+          <div className="flex items-center gap-3">
+            <div className="hidden text-right sm:block">
+              <div className="text-xs font-semibold text-[var(--color-text-primary)]">
+                {user.fullName}
+              </div>
+              <div className="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider">
+                {user.role}
+              </div>
+            </div>
+
+            <div className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-warm)]">
+              <span className="text-xs font-bold text-[var(--color-text-secondary)]">
+                {user.fullName ? user.fullName.charAt(0).toUpperCase() : "U"}
+              </span>
+            </div>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              loading={logoutMutation.isPending}
+              onClick={() => logoutMutation.mutate()}
+              className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+            >
+              {!logoutMutation.isPending && (
+                <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" className="mr-1" aria-hidden="true">
+                  <path d="M124,116V40a16,16,0,0,0-16-16H40A16,16,0,0,0,24,40V216a16,16,0,0,0,16,16h68a16,16,0,0,0,16-16V140a8,8,0,0,1,16,0v76a32,32,0,0,1-32,32H40a32,32,0,0,1-32-32V40A32,32,0,0,1,40,8h68a32,32,0,0,1,32,32v76a8,8,0,0,1-16,0Zm125.66,4.69-40-40a8,8,0,0,0-11.32,11.31L212.69,120H128a8,8,0,0,0,0,16h84.69l-18.35,18.34a8,8,0,0,0,11.32,11.31l40-40A8,8,0,0,0,249.66,120.69Z" />
+                </svg>
+              )}
+              Đăng xuất
+            </Button>
+          </div>
+        ) : (
+          <kbd className="hidden sm:inline-flex">
+            <span className="text-[var(--color-text-muted)]">Ctrl</span>
+            <span className="text-[var(--color-text-muted)]">+</span>
+            <span className="text-[var(--color-text-muted)]">K</span>
+          </kbd>
+        )}
       </div>
     </header>
   );

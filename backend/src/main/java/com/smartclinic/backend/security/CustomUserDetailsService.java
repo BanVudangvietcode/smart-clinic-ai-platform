@@ -34,6 +34,6 @@ public class CustomUserDetailsService implements UserDetailsService {
       .map(SimpleGrantedAuthority::new)
       .collect(Collectors.toList());
 
-    return new UserPrincipal(user.getId(), user.getFullName(), user.getEmail(), user.getPasswordHash(), authorities);
+    return new UserPrincipal(user.getId(), user.getFullName(), user.getEmail(), user.getPasswordHash(), user.getIsFirstLogin(), authorities);
   }
 }

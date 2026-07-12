@@ -18,10 +18,13 @@ export function useLoginMutation() {
       showToast({
         type: "success",
         title: "Đăng nhập thành công",
-        message:
-          "Phiên làm việc đã được xác thực. Đang chuyển về bảng điều khiển.",
+        message: "Phiên làm việc đã được xác thực. Đang chuyển hướng...",
       });
-      window.setTimeout(() => router.push("/dashboard"), 900);
+      const role = user.roles?.[0] ?? user.role ?? "";
+      let destination = "/dashboard";
+      if (role === "ROLE_PATIENT") destination = "/patient";
+      else if (role === "ROLE_RECEPTIONIST") destination = "/receptionist";
+      window.setTimeout(() => router.push(destination), 900);
     },
     onError: (error) => {
       showToast({
